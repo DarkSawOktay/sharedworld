@@ -220,3 +220,85 @@ est touché le moins possible.
   seul candidat ; au-delà, la commande avertit.
 - Non testé en jeu à deux (nécessite deux comptes) ; seule la logique du compte
   à rebours a des tests unitaires.
+
+## 7. Étude : nœud sans joueur (serveur Oracle ARM), sans code
+
+### 7.1 Ce qui dépend du client Minecraft
+- **Purement client, à réécrire ou abandonner** : tous les écrans (`screen/`),
+  `SharedWorldReleaseCoordinator` (machine d'état pilotée par `Minecraft.tick`,
+  écran de sauvegarde, déconnexion locale), `SharedWorldHostingManager`
+  (ouvre le monde via le serveur intégré, `Minecraft.getInstance()`),
+  `WorldSnapshotCaptureCoordinator` (sauvegardes de fond du serveur intégré),
+  les mixins de déconnexion / pause / e4mc, `BatonCommands`, et l'arrêt via
+  `ClientCompat.disconnectFromWorld` dans `BatonHandoff`.
+- **Réutilisable tel quel sur un serveur dédié** (aucune classe client) :
+  toute la synchro `sync/` (`WorldSyncCoordinator`, `ArtifactDeltaEngine`,
+  `DownloadPlanApplier`, `LocalOnlyPaths`, packs, cache de scan), les
+  politiques `host/*Policy`, `SharedWorldReleaseStore`,
+  `SharedWorldServerIdentity`, `ModFingerprint`, `BatonBackups`,
+  `HandoffCountdown`, la vérification des mods (`BatonModCheck` est déjà côté
+  serveur), et le protocole backend (`api/` hors authentification).
+- **À découpler** (petites dépendances) : `SharedWorldApiClient` (lit
+  `Minecraft.getUser()` et la clé de profil pour s'authentifier) et
+  `ManagedWorldStore` (lit `gameDirectory`) : il suffit d'injecter le dossier et
+  un fournisseur d'identité.
+- **e4mc** : côté client, le tunnel est ouvert quand le monde est « ouvert au
+  LAN ». Sur un serveur dédié, on publierait plutôt une adresse directe (le
+  code a déjà `CustomJoinAddressPolicy`, pensé pour Tailscale / VPN).
+
+### 7.2 Authentification d'un serveur sans joueur
+Le backend identifie les membres par UUID Minecraft prouvé par la clé de profil
+signée par Mojang (`/auth/complete-cert`). Deux options :
+
+1. **Compte Minecraft dédié (« bot »)** membre du monde. Le serveur fait une fois
+   la connexion Microsoft par code d'appareil, garde le jeton de
+   rafraîchissement (fichier hors dépôt, ignoré par git), récupère sa clé de
+   profil et signe le nonce comme un client. Reste compatible avec le backend
+   public. Coût : un compte Java en plus ; jeton à protéger ; si le bot est
+   propriétaire, il est toujours élu en premier (à éviter : laisser un joueur
+   propriétaire).
+2. **Verrou dans R2, sans le backend** : le serveur et nos clients lisent et
+   écrivent les snapshots directement dans notre bucket R2, avec un objet
+   `lock` posé par écriture conditionnelle (If-None-Match / If-Match + bail
+   avec date d'expiration). Plus de dépendance au backend public, mais : il
+   faut notre propre stockage (les snapshots actuels sont dans le stockage du
+   backend public, non accessible directement), réécrire la partie élection /
+   bail côté client, et gérer nous-mêmes les clés R2 sur chaque machine (donc
+   des secrets distribués aux joueurs). Incompatible avec « garder le backend
+   public » tant qu'on l'utilise.
+Recommandation : option 1 tant que le backend public suffit ; option 2 seulement
+le jour où on héberge notre backend/stockage.
+
+### 7.3 Connexion des joueurs au nœud
+- **IP directe, port 25565** : le serveur publie `ip:25565` (ou un nom DNS)
+  comme cible de connexion via le heartbeat (`join_target`, chaîne opaque pour
+  le backend). Il faut ouvrir le port dans la liste de sécurité Oracle et le
+  pare-feu de l'instance, et garder `online-mode=true` + liste blanche. Le plus
+  simple et le plus rapide.
+- **Relais e4mc** : évite d'ouvrir un port, mais ajoute de la latence et une
+  dépendance à un service tiers ; son fonctionnement en serveur dédié est à
+  vérifier. Inutile avec une IP publique Oracle.
+- Un nom DNS évite de republier l'adresse si l'IP change.
+
+### 7.4 Effort et plan par étapes
+Charge mémoire : ATM10 sur 12 Go et 2 OCPU ARM est juste mais faisable sans
+joueurs connectés (précharger peu, pas de Distant Horizons serveur).
+
+1. **Découpler** l'API et le stockage du client (identité et dossier
+   injectés), sans changer le comportement. ~1 à 2 jours.
+2. **Module serveur dédié** NeoForge (`dist = DEDICATED_SERVER`) : au
+   démarrage, authentification du bot, `enter_session`, synchro de la copie de
+   travail (code `sync/`), démarrage du monde, heartbeat avec `join_target`
+   direct. ~3 à 5 jours.
+3. **Libération propre** du serveur : quand un joueur demande à héberger (ou à
+   heure fixe), arrêt du monde, envoi final, sauvegarde, fin de finalisation.
+   Réutilise `SharedWorldReleasePolicy` et les phases existantes ; boucle pilotée
+   par le tick serveur. ~3 jours.
+4. **Politique** « hôte de dernier recours » : le serveur ne prend la main que
+   si aucun joueur n'héberge, et la rend dès qu'un joueur arrive (il faudrait
+   une préférence côté backend que le backend public n'a pas : à défaut, le
+   serveur se retire lui-même quand un joueur attend). ~2 jours.
+5. **Exploitation** : service systemd, Java 21 ARM, sauvegardes, journaux,
+   test de bout en bout à deux. ~2 jours.
+Total indicatif : 2 à 3 semaines de travail, dont l'essentiel dans les étapes
+2 et 3.
