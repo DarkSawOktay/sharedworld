@@ -294,6 +294,8 @@ public final class WorldSyncCoordinator {
     }
 
     private Path ensureWorkingCopy(String worldId, String hostPlayerUuid, boolean materializeHostPlayer, WorldSyncProgressListener progressListener) throws IOException, InterruptedException {
+        // Baton: never rewrite the working copy while its handoff backup is still being copied.
+        link.sharedworld.baton.BatonBackups.awaitPendingBackupIfAny(worldId);
         this.worldStore.ensureWorldContainer(worldId);
         Path worldDirectory = this.worldStore.workingCopy(worldId);
         Files.createDirectories(worldDirectory);

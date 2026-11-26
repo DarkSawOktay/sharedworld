@@ -25,6 +25,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class SharedWorldNeoForgeClient {
     public SharedWorldNeoForgeClient(IEventBus modBus) {
         link.sharedworld.baton.BatonModCheck.register(modBus);
+        link.sharedworld.baton.BatonBackups.init(
+                net.neoforged.fml.loading.FMLPaths.GAMEDIR.get(),
+                net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {
             SharedWorldClient.init();
             registerGameListeners();
@@ -54,6 +57,8 @@ public final class SharedWorldNeoForgeClient {
         });
         NeoForge.EVENT_BUS.addListener((GameShuttingDownEvent event) ->
                 SharedWorldClient.onClientStopping(Minecraft.getInstance()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RegisterClientCommandsEvent event) ->
+                link.sharedworld.baton.BatonCommands.registerClient(event.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             // includeIntegrated is package-private in mojmap; every selection
             // except DEDICATED includes the integrated server.

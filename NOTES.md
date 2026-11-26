@@ -183,3 +183,25 @@ est touché le moins possible.
   renvoi volontaire, donc pas de reconnexion automatique).
 - Canal optionnel : Baton ne bloque jamais la connexion à d'autres serveurs ;
   un invité sans Baton est refusé par la tâche (`baton.modcheck.missing_baton`).
+
+### Sauvegarde avant changement d'hôte (`BatonBackups`, `BatonCommands`)
+- Logique dans le code partagé (`packages/fabric/src/main/java/link/sharedworld/baton/BatonBackups.java`,
+  sans dépendance Minecraft), commandes dans le sous-projet NeoForge.
+- Quand l'hôte rend la main, juste après l'envoi final
+  (`SharedWorldHostingManager.uploadFinalReleaseSnapshot`), une copie complète
+  de la copie de travail part en arrière-plan vers
+  `baton/backups/<worldId>/<yyyyMMdd-HHmmss>/` (caches locaux Distant
+  Horizons/Voxy et `session.lock` exclus). Le nouvel hôte n'attend pas.
+- Tout ce qui réécrit la copie de travail sur cette machine
+  (`WorldSyncCoordinator.ensureWorkingCopy` : démarrage d'hôte, pré-téléchargement
+  invité, export) attend d'abord la fin de cette copie.
+- Rotation : `backupsToKeep` dans `config/baton.properties` (3 par défaut).
+- Commandes client (hôte ou invité, sur le monde partagé en cours) :
+  `/baton backups`, `/baton restore`, `/baton restore confirm`,
+  `/baton restore cancel`. La restauration s'applique **la prochaine fois que
+  ce joueur héberge** : la copie de travail est remplacée, puis publiée comme
+  nouveau snapshot (chemin « modifications locales » existant). Une reprise
+  après crash passe avant ; la restauration attend alors l'hébergement suivant.
+- Limites : la sauvegarde n'existe que sur le PC de l'hôte qui est parti ; si le
+  jeu est fermé pendant la copie, cette sauvegarde-là est perdue (le dossier
+  `.partial` est nettoyé à la suivante).
