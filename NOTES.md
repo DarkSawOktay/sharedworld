@@ -205,3 +205,18 @@ est touché le moins possible.
 - Limites : la sauvegarde n'existe que sur le PC de l'hôte qui est parti ; si le
   jeu est fermé pendant la copie, cette sauvegarde-là est perdue (le dossier
   `.partial` est nettoyé à la suivante).
+
+### Changement d'hôte planifié (`/handoff`, `BatonHandoff`, `HandoffCountdown`)
+- `/handoff <joueur> [secondes]` (30 par défaut, 5 à 300) et `/handoff cancel`,
+  réservés à l'hôte, cible connectée et différente de l'hôte.
+- Compte à rebours côté serveur intégré : barre de boss + messages de chat
+  (20, 10, 5..1 s) visibles par tous, y compris ceux qui arrivent en cours.
+  Annulé si la cible part ou si le serveur s'arrête.
+- À zéro : même chemin que « Sauvegarder et quitter » (`ClientCompat.disconnectFromWorld`
+  intercepté par `SharedWorldDisconnectHook`), donc envoi final, sauvegarde
+  locale (point c), puis élection par le backend parmi les joueurs en attente.
+- Limite : le backend public ne permet pas de désigner le successeur (préférence
+  propriétaire, puis attente la plus ancienne). À deux joueurs, la cible est le
+  seul candidat ; au-delà, la commande avertit.
+- Non testé en jeu à deux (nécessite deux comptes) ; seule la logique du compte
+  à rebours a des tests unitaires.

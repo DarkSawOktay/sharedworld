@@ -25,6 +25,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class SharedWorldNeoForgeClient {
     public SharedWorldNeoForgeClient(IEventBus modBus) {
         link.sharedworld.baton.BatonModCheck.register(modBus);
+        link.sharedworld.baton.BatonHandoff.register();
         link.sharedworld.baton.BatonBackups.init(
                 net.neoforged.fml.loading.FMLPaths.GAMEDIR.get(),
                 net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
@@ -64,6 +65,7 @@ public final class SharedWorldNeoForgeClient {
             // except DEDICATED includes the integrated server.
             if (event.getCommandSelection() != net.minecraft.commands.Commands.CommandSelection.DEDICATED) {
                 SharedWorldCommands.registerCommands(event.getDispatcher());
+                link.sharedworld.baton.BatonHandoff.registerCommands(event.getDispatcher());
             }
         });
     }
