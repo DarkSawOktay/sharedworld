@@ -1,4 +1,4 @@
-package link.sharedworld.baton;
+package link.sharedworld.worldrelay;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -16,7 +16,7 @@ import java.util.TreeMap;
 /**
  * Pure modpack comparison: which mods a guest is missing, has in excess, or
  * runs at a different version than the host. No loader dependency, so it is
- * unit-testable; {@link BatonModCheck} feeds it the live mod lists.
+ * unit-testable; {@link WorldRelayModCheck} feeds it the live mod lists.
  */
 public final class ModFingerprint {
     private ModFingerprint() {

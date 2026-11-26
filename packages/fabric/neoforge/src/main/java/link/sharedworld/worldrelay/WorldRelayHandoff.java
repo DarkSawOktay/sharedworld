@@ -1,4 +1,4 @@
-package link.sharedworld.baton;
+package link.sharedworld.worldrelay;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -32,23 +32,23 @@ import java.util.UUID;
  * owner, then the player who has waited longest. With two players the target
  * is the only candidate; with more, the command warns.
  */
-public final class BatonHandoff {
+public final class WorldRelayHandoff {
     private static Pending pending;
 
     private record Pending(UUID targetId, String targetName, HandoffCountdown countdown, ServerBossEvent bar) {
     }
 
-    private BatonHandoff() {
+    private WorldRelayHandoff() {
     }
 
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(BatonHandoff::onServerTick);
+        NeoForge.EVENT_BUS.addListener(WorldRelayHandoff::onServerTick);
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent event) -> clear());
     }
 
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("handoff")
-                .then(Commands.literal("cancel").executes(BatonHandoff::cancel))
+                .then(Commands.literal("cancel").executes(WorldRelayHandoff::cancel))
                 .then(Commands.argument("player", EntityArgument.player())
                         .executes(context -> start(context, HandoffCountdown.DEFAULT_SECONDS))
                         .then(Commands.argument("seconds", IntegerArgumentType.integer(HandoffCountdown.MIN_SECONDS, HandoffCountdown.MAX_SECONDS))

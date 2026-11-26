@@ -4,13 +4,13 @@ license = "MIT"
 issueTrackerURL = "https://github.com/DarkSawOktay/sharedworld/issues"
 
 [[mods]]
-modId = "baton"
+modId = "worldrelay"
 version = "${version}"
-displayName = "Baton"
+displayName = "WorldRelay"
 logoFile = "share_world_pixel_art.png"
-authors = "Bolido (SharedWorld), Oktay (Baton fork)"
+authors = "Bolido (SharedWorld), Oktay (WorldRelay fork)"
 description = '''
-Pass the baton: a shared Minecraft world that changes hosts. Fork of SharedWorld (MIT).
+Relay a shared Minecraft world between hosts. Fork of SharedWorld (MIT).
 '''
 
 [[mixins]]
@@ -19,14 +19,14 @@ config = "sharedworld.mixins.json"
 [[mixins]]
 config = "sharedworld-versioned.mixins.json"
 
-[[dependencies.baton]]
+[[dependencies.worldrelay]]
 modId = "neoforge"
 type = "required"
 versionRange = "${neoforgeRange}"
 ordering = "NONE"
 side = "CLIENT"
 
-[[dependencies.baton]]
+[[dependencies.worldrelay]]
 modId = "minecraft"
 type = "required"
 versionRange = "${minecraftRange}"
@@ -35,7 +35,7 @@ side = "CLIENT"
 
 # e4mc is optional since 0.5.0: hosting can use a custom join address instead,
 # and joining never needs it (mirrors the Fabric depends -> recommends move).
-[[dependencies.baton]]
+[[dependencies.worldrelay]]
 modId = "e4mc"
 type = "optional"
 versionRange = "[6.0.6,7.0)"

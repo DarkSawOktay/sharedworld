@@ -1,4 +1,4 @@
-package link.sharedworld.baton;
+package link.sharedworld.worldrelay;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class BatonBackupsTest {
+class WorldRelayBackupsTest {
     @TempDir
     Path temp;
 
@@ -31,14 +31,14 @@ class BatonBackupsTest {
         Files.writeString(file, content, StandardCharsets.UTF_8);
     }
 
-    private BatonBackups backups(int keep) {
-        return new BatonBackups(temp.resolve("backups"), keep, Executors.newSingleThreadExecutor());
+    private WorldRelayBackups backups(int keep) {
+        return new WorldRelayBackups(temp.resolve("backups"), keep, Executors.newSingleThreadExecutor());
     }
 
     @Test
     void backupCopiesWorldFilesButNotLocalCaches() throws Exception {
         Path world = world();
-        BatonBackups.Backup backup = backups(3).createBackup("w1", "My World", "snap-1", world, "20261126-120000");
+        WorldRelayBackups.Backup backup = backups(3).createBackup("w1", "My World", "snap-1", world, "20261126-120000");
         assertEquals("region-v1", Files.readString(backup.directory().resolve("region/r.0.0.mca")));
         assertEquals("level-v1", Files.readString(backup.directory().resolve("level.dat")));
         assertFalse(Files.exists(backup.directory().resolve("session.lock")));
@@ -50,12 +50,12 @@ class BatonBackupsTest {
     @Test
     void rotationKeepsNewestAndDropsPartials() throws Exception {
         Path world = world();
-        BatonBackups backups = backups(2);
+        WorldRelayBackups backups = backups(2);
         Files.createDirectories(temp.resolve("backups/w1/20261126-090000.partial"));
         backups.createBackup("w1", "W", "", world, "20261126-100000");
         backups.createBackup("w1", "W", "", world, "20261126-110000");
         backups.createBackup("w1", "W", "", world, "20261126-120000");
-        List<String> names = backups.list("w1").stream().map(BatonBackups.Backup::name).toList();
+        List<String> names = backups.list("w1").stream().map(WorldRelayBackups.Backup::name).toList();
         assertEquals(List.of("20261126-120000", "20261126-110000"), names);
         assertFalse(Files.exists(temp.resolve("backups/w1/20261126-090000.partial")));
     }
@@ -63,7 +63,7 @@ class BatonBackupsTest {
     @Test
     void restoreReplacesWorldFilesAndKeepsLocalCaches() throws Exception {
         Path world = world();
-        BatonBackups backups = backups(3);
+        WorldRelayBackups backups = backups(3);
         backups.createBackup("w1", "W", "", world, "20261126-100000");
         // Play on: files change, one new file appears.
         write(world.resolve("region/r.0.0.mca"), "region-v2");
@@ -77,7 +77,7 @@ class BatonBackupsTest {
         assertTrue(backups.applyPendingRestore("w1", world).isPresent());
         assertEquals("region-v1", Files.readString(world.resolve("region/r.0.0.mca")));
         assertFalse(Files.exists(world.resolve("region/r.1.0.mca")));
-        assertFalse(Files.exists(world.resolve(BatonBackups.METADATA_FILE)));
+        assertFalse(Files.exists(world.resolve(WorldRelayBackups.METADATA_FILE)));
         assertEquals("lod-cache-v2", Files.readString(world.resolve("data/DistantHorizons.sqlite")));
         assertTrue(backups.pendingRestore("w1").isEmpty(), "marker consumed");
         assertTrue(Files.exists(backups.latest("w1").orElseThrow().directory().resolve("level.dat")), "backup kept");
@@ -86,7 +86,7 @@ class BatonBackupsTest {
     @Test
     void asyncBackupIsAwaitable() throws Exception {
         Path world = world();
-        BatonBackups backups = backups(3);
+        WorldRelayBackups backups = backups(3);
         backups.startBackup("w1", "W", "snap", world);
         backups.awaitPendingBackup("w1");
         assertEquals(1, backups.list("w1").size());
@@ -94,11 +94,11 @@ class BatonBackupsTest {
 
     @Test
     void keepSettingIsCreatedWithDefaultAndRead() throws Exception {
-        Path file = temp.resolve("config/baton.properties");
-        assertEquals(BatonBackups.DEFAULT_KEEP, BatonBackups.readKeepSetting(file));
+        Path file = temp.resolve("config/worldrelay.properties");
+        assertEquals(WorldRelayBackups.DEFAULT_KEEP, WorldRelayBackups.readKeepSetting(file));
         Files.writeString(file, "backupsToKeep=5\n");
-        assertEquals(5, BatonBackups.readKeepSetting(file));
+        assertEquals(5, WorldRelayBackups.readKeepSetting(file));
         Files.writeString(file, "backupsToKeep=oops\n");
-        assertEquals(BatonBackups.DEFAULT_KEEP, BatonBackups.readKeepSetting(file));
+        assertEquals(WorldRelayBackups.DEFAULT_KEEP, WorldRelayBackups.readKeepSetting(file));
     }
 }

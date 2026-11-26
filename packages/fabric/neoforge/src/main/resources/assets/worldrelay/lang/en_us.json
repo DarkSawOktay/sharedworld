@@ -1,0 +1,4 @@
+{
+  "worldrelay.modcheck.mismatch": "WorldRelay: your modpack does not match the host's.\n\n%s\n\nThe full list is in worldrelay/mod-differences.txt.",
+  "worldrelay.modcheck.missing_worldrelay": "This world is hosted with WorldRelay: install the WorldRelay mod to join."
+}

@@ -1,4 +1,4 @@
-package link.sharedworld.baton;
+package link.sharedworld.worldrelay;
 
 import org.junit.jupiter.api.Test;
 

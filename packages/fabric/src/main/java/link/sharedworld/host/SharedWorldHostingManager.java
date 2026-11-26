@@ -738,8 +738,8 @@ public final class SharedWorldHostingManager {
         // snapshot (a null manifest means the latest one already did): nothing
         // left on this computer that a backup does not have.
         clearLocalChangesMarker(worldId);
-        // Baton: keep a local full copy of the world as it was handed off.
-        link.sharedworld.baton.BatonBackups backups = link.sharedworld.baton.BatonBackups.instance();
+        // WorldRelay: keep a local full copy of the world as it was handed off.
+        link.sharedworld.worldrelay.WorldRelayBackups backups = link.sharedworld.worldrelay.WorldRelayBackups.instance();
         if (backups != null) {
             backups.startBackup(worldId, activeWorldName(), manifest == null ? null : manifest.snapshotId(), worldDirectory);
         }
@@ -837,10 +837,10 @@ public final class SharedWorldHostingManager {
         try {
             HostRecoveryRecord recoveryRecord = startupRecoveryRecord();
             this.startupRecoveringLocalCrash = recoveryRecord != null;
-            // Baton: a requested restore replaces the working copy and is
+            // WorldRelay: a requested restore replaces the working copy and is
             // published as the newest snapshot. Crash recovery goes first;
             // the restore then waits for the next hosting.
-            if (recoveryRecord == null && applyBatonRestoreIfPending()) {
+            if (recoveryRecord == null && applyWorldRelayRestoreIfPending()) {
                 decision = LocalChangesDecision.UPLOAD_LOCAL;
             }
             boolean publishLocalChangesFirst = false;
@@ -868,8 +868,8 @@ public final class SharedWorldHostingManager {
         }
     }
 
-    private boolean applyBatonRestoreIfPending() throws IOException {
-        link.sharedworld.baton.BatonBackups backups = link.sharedworld.baton.BatonBackups.instance();
+    private boolean applyWorldRelayRestoreIfPending() throws IOException {
+        link.sharedworld.worldrelay.WorldRelayBackups backups = link.sharedworld.worldrelay.WorldRelayBackups.instance();
         if (backups == null || this.world == null) {
             return false;
         }
@@ -882,7 +882,7 @@ public final class SharedWorldHostingManager {
         // The scan cache describes the files just replaced.
         Files.deleteIfExists(this.worldStore.scanCacheFile(worldId));
         this.worldStore.markLocalChanges(worldId, requireHostPlayerUuid(), Instant.now().toString());
-        LOGGER.info("Baton applied backup {} to {}; publishing it as the newest snapshot", applied.get().name(), worldId);
+        LOGGER.info("WorldRelay applied backup {} to {}; publishing it as the newest snapshot", applied.get().name(), worldId);
         return true;
     }
 

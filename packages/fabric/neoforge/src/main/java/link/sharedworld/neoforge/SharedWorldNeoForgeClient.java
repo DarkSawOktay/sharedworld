@@ -21,12 +21,12 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * (Minecraft.getInstance() is reliably usable there), and the game-bus
  * listeners register only after init so no tick can observe a half-built core.
  */
-@Mod(value = "baton", dist = Dist.CLIENT)
+@Mod(value = "worldrelay", dist = Dist.CLIENT)
 public final class SharedWorldNeoForgeClient {
     public SharedWorldNeoForgeClient(IEventBus modBus) {
-        link.sharedworld.baton.BatonModCheck.register(modBus);
-        link.sharedworld.baton.BatonHandoff.register();
-        link.sharedworld.baton.BatonBackups.init(
+        link.sharedworld.worldrelay.WorldRelayModCheck.register(modBus);
+        link.sharedworld.worldrelay.WorldRelayHandoff.register();
+        link.sharedworld.worldrelay.WorldRelayBackups.init(
                 net.neoforged.fml.loading.FMLPaths.GAMEDIR.get(),
                 net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get());
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {
@@ -59,13 +59,13 @@ public final class SharedWorldNeoForgeClient {
         NeoForge.EVENT_BUS.addListener((GameShuttingDownEvent event) ->
                 SharedWorldClient.onClientStopping(Minecraft.getInstance()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RegisterClientCommandsEvent event) ->
-                link.sharedworld.baton.BatonCommands.registerClient(event.getDispatcher()));
+                link.sharedworld.worldrelay.WorldRelayCommands.registerClient(event.getDispatcher()));
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
             // includeIntegrated is package-private in mojmap; every selection
             // except DEDICATED includes the integrated server.
             if (event.getCommandSelection() != net.minecraft.commands.Commands.CommandSelection.DEDICATED) {
                 SharedWorldCommands.registerCommands(event.getDispatcher());
-                link.sharedworld.baton.BatonHandoff.registerCommands(event.getDispatcher());
+                link.sharedworld.worldrelay.WorldRelayHandoff.registerCommands(event.getDispatcher());
             }
         });
     }

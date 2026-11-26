@@ -1,7 +1,7 @@
-package link.sharedworld.baton;
+package link.sharedworld.worldrelay;
 
-import link.sharedworld.baton.ModFingerprint.ModEntry;
-import link.sharedworld.baton.ModFingerprint.VersionMismatch;
+import link.sharedworld.worldrelay.ModFingerprint.ModEntry;
+import link.sharedworld.worldrelay.ModFingerprint.VersionMismatch;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

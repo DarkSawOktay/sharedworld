@@ -1,4 +1,0 @@
-{
-  "baton.modcheck.mismatch": "Baton: your modpack does not match the host's.\n\n%s\n\nThe full list is in baton/mod-differences.txt.",
-  "baton.modcheck.missing_baton": "This world is hosted with Baton: install the Baton mod to join."
-}

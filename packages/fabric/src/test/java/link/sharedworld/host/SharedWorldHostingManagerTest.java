@@ -136,20 +136,20 @@ final class SharedWorldHostingManagerTest {
     }
 
     @Test
-    void batonPendingRestoreReplacesTheWorkingCopyAndPublishesItFirstWithoutAsking() throws Exception {
-        ManagedWorldStore worldStore = new ManagedWorldStore(this.tempDir.resolve("managed-baton-restore"));
+    void worldRelayPendingRestoreReplacesTheWorkingCopyAndPublishesItFirstWithoutAsking() throws Exception {
+        ManagedWorldStore worldStore = new ManagedWorldStore(this.tempDir.resolve("managed-worldrelay-restore"));
         Path workingCopy = worldStore.workingCopy("world-1");
         Files.createDirectories(workingCopy);
         Files.writeString(workingCopy.resolve("level.dat"), "newer");
         Path backedUp = this.tempDir.resolve("backed-up-world");
         Files.createDirectories(backedUp);
         Files.writeString(backedUp.resolve("level.dat"), "older");
-        link.sharedworld.baton.BatonBackups backups = new link.sharedworld.baton.BatonBackups(
-                this.tempDir.resolve("baton-backups"), 3, java.util.concurrent.Executors.newSingleThreadExecutor());
+        link.sharedworld.worldrelay.WorldRelayBackups backups = new link.sharedworld.worldrelay.WorldRelayBackups(
+                this.tempDir.resolve("worldrelay-backups"), 3, java.util.concurrent.Executors.newSingleThreadExecutor());
         backups.startBackup("world-1", "Handoff World", "snapshot-1", backedUp);
         backups.awaitPendingBackup("world-1");
         backups.requestRestore(backups.latest("world-1").orElseThrow());
-        link.sharedworld.baton.BatonBackups.setInstanceForTests(backups);
+        link.sharedworld.worldrelay.WorldRelayBackups.setInstanceForTests(backups);
         try {
             RecordingSyncAccess syncAccess = new RecordingSyncAccess(this.tempDir.resolve("prepared-world"));
             syncAccess.localChanges = true;
@@ -167,7 +167,7 @@ final class SharedWorldHostingManagerTest {
             assertTrue(backups.pendingRestore("world-1").isEmpty());
             assertEquals(1, worldOpenController.openExistingCalls);
         } finally {
-            link.sharedworld.baton.BatonBackups.setInstanceForTests(null);
+            link.sharedworld.worldrelay.WorldRelayBackups.setInstanceForTests(null);
         }
     }
 

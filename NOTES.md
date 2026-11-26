@@ -151,8 +151,8 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot"
 .\gradlew.bat --no-daemon "-PsharedworldMcBucket=1.21.1" test   # environ 1 min
 ```
 
-Jar produit : `packages/fabric/neoforge/build/libs/baton-0.5.4+baton.1+mc1.21.1-neoforge.jar`
-(mod id `baton`, nom affiché « Baton » ; la version garde la base 0.5.4 car le backend public
+Jar produit : `packages/fabric/neoforge/build/libs/worldrelay-0.5.4+worldrelay.1+mc1.21.1-neoforge.jar`
+(mod id `worldrelay`, nom affiché « WorldRelay » ; la version garde la base 0.5.4 car le backend public
 active S3/R2 et l'envoi direct seulement pour un client >= 0.5.0 / 0.4.0)
 (dépendance requise en jeu : e4mc NeoForge, version testée `6.2.1-neoforge`
 d'après `buckets.json`).
@@ -164,41 +164,41 @@ qu'avec `-Dsharedworld.test.hugeDelta=true`). Les tests marqués
 `integration` sont exclus par le build. Les tests Rust du backend n'ont pas été
 lancés (on n'héberge pas le backend).
 
-## 6. Ajouts du fork Baton
+## 6. Ajouts du fork WorldRelay
 
-Code propre au fork : `packages/fabric/neoforge/src/main/java/link/sharedworld/baton/`
+Code propre au fork : `packages/fabric/neoforge/src/main/java/link/sharedworld/worldrelay/`
 (tests : `packages/fabric/neoforge/src/test/java/`). Le code partagé d'origine
 est touché le moins possible.
 
-### Vérification du modpack (`BatonModCheck`, `ModFingerprint`)
+### Vérification du modpack (`WorldRelayModCheck`, `ModFingerprint`)
 - Tâche de configuration NeoForge sur le serveur intégré de l'hôte, seulement
   pour un monde géré et pas pour la connexion de l'hôte lui-même.
 - L'hôte envoie sa liste `modid@version` (Minecraft et NeoForge inclus) et sa
-  liste d'exclusions (`config/baton-mod-ignores.txt`). **La comparaison se fait
-  chez l'invité** : il écrit le détail complet dans `baton/mod-differences.txt`
+  liste d'exclusions (`config/worldrelay-mod-ignores.txt`). **La comparaison se fait
+  chez l'invité** : il écrit le détail complet dans `worldrelay/mod-differences.txt`
   et renvoie seulement son empreinte SHA-256 et un résumé (10 lignes par
   rubrique), car un paquet invité vers hôte est limité à 32 767 octets.
 - L'hôte compare les empreintes : égales, l'invité entre ; sinon il est
-  déconnecté avec le résumé (clé `baton.modcheck.mismatch`, traitée comme un
+  déconnecté avec le résumé (clé `worldrelay.modcheck.mismatch`, traitée comme un
   renvoi volontaire, donc pas de reconnexion automatique).
-- Canal optionnel : Baton ne bloque jamais la connexion à d'autres serveurs ;
-  un invité sans Baton est refusé par la tâche (`baton.modcheck.missing_baton`).
+- Canal optionnel : WorldRelay ne bloque jamais la connexion à d'autres serveurs ;
+  un invité sans WorldRelay est refusé par la tâche (`worldrelay.modcheck.missing_worldrelay`).
 
-### Sauvegarde avant changement d'hôte (`BatonBackups`, `BatonCommands`)
-- Logique dans le code partagé (`packages/fabric/src/main/java/link/sharedworld/baton/BatonBackups.java`,
+### Sauvegarde avant changement d'hôte (`WorldRelayBackups`, `WorldRelayCommands`)
+- Logique dans le code partagé (`packages/fabric/src/main/java/link/sharedworld/worldrelay/WorldRelayBackups.java`,
   sans dépendance Minecraft), commandes dans le sous-projet NeoForge.
 - Quand l'hôte rend la main, juste après l'envoi final
   (`SharedWorldHostingManager.uploadFinalReleaseSnapshot`), une copie complète
   de la copie de travail part en arrière-plan vers
-  `baton/backups/<worldId>/<yyyyMMdd-HHmmss>/` (caches locaux Distant
+  `worldrelay/backups/<worldId>/<yyyyMMdd-HHmmss>/` (caches locaux Distant
   Horizons/Voxy et `session.lock` exclus). Le nouvel hôte n'attend pas.
 - Tout ce qui réécrit la copie de travail sur cette machine
   (`WorldSyncCoordinator.ensureWorkingCopy` : démarrage d'hôte, pré-téléchargement
   invité, export) attend d'abord la fin de cette copie.
-- Rotation : `backupsToKeep` dans `config/baton.properties` (3 par défaut).
+- Rotation : `backupsToKeep` dans `config/worldrelay.properties` (3 par défaut).
 - Commandes client (hôte ou invité, sur le monde partagé en cours) :
-  `/baton backups`, `/baton restore`, `/baton restore confirm`,
-  `/baton restore cancel`. La restauration s'applique **la prochaine fois que
+  `/worldrelay backups`, `/worldrelay restore`, `/worldrelay restore confirm`,
+  `/worldrelay restore cancel`. La restauration s'applique **la prochaine fois que
   ce joueur héberge** : la copie de travail est remplacée, puis publiée comme
   nouveau snapshot (chemin « modifications locales » existant). Une reprise
   après crash passe avant ; la restauration attend alors l'hébergement suivant.
@@ -206,7 +206,7 @@ est touché le moins possible.
   jeu est fermé pendant la copie, cette sauvegarde-là est perdue (le dossier
   `.partial` est nettoyé à la suivante).
 
-### Changement d'hôte planifié (`/handoff`, `BatonHandoff`, `HandoffCountdown`)
+### Changement d'hôte planifié (`/handoff`, `WorldRelayHandoff`, `HandoffCountdown`)
 - `/handoff <joueur> [secondes]` (30 par défaut, 5 à 300) et `/handoff cancel`,
   réservés à l'hôte, cible connectée et différente de l'hôte.
 - Compte à rebours côté serveur intégré : barre de boss + messages de chat
@@ -229,14 +229,14 @@ est touché le moins possible.
   écran de sauvegarde, déconnexion locale), `SharedWorldHostingManager`
   (ouvre le monde via le serveur intégré, `Minecraft.getInstance()`),
   `WorldSnapshotCaptureCoordinator` (sauvegardes de fond du serveur intégré),
-  les mixins de déconnexion / pause / e4mc, `BatonCommands`, et l'arrêt via
-  `ClientCompat.disconnectFromWorld` dans `BatonHandoff`.
+  les mixins de déconnexion / pause / e4mc, `WorldRelayCommands`, et l'arrêt via
+  `ClientCompat.disconnectFromWorld` dans `WorldRelayHandoff`.
 - **Réutilisable tel quel sur un serveur dédié** (aucune classe client) :
   toute la synchro `sync/` (`WorldSyncCoordinator`, `ArtifactDeltaEngine`,
   `DownloadPlanApplier`, `LocalOnlyPaths`, packs, cache de scan), les
   politiques `host/*Policy`, `SharedWorldReleaseStore`,
-  `SharedWorldServerIdentity`, `ModFingerprint`, `BatonBackups`,
-  `HandoffCountdown`, la vérification des mods (`BatonModCheck` est déjà côté
+  `SharedWorldServerIdentity`, `ModFingerprint`, `WorldRelayBackups`,
+  `HandoffCountdown`, la vérification des mods (`WorldRelayModCheck` est déjà côté
   serveur), et le protocole backend (`api/` hors authentification).
 - **À découpler** (petites dépendances) : `SharedWorldApiClient` (lit
   `Minecraft.getUser()` et la clé de profil pour s'authentifier) et

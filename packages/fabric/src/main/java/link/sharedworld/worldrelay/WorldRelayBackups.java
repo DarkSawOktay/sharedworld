@@ -1,4 +1,4 @@
-package link.sharedworld.baton;
+package link.sharedworld.worldrelay;
 
 import link.sharedworld.sync.LocalOnlyPaths;
 import org.slf4j.Logger;
@@ -37,7 +37,7 @@ import java.util.stream.Stream;
  * hour and cannot pin one; these copies stay until rotated out.
  *
  * <p>Layout: {@code <root>/<worldId>/<yyyyMMdd-HHmmss>/} holds the world
- * files plus {@code baton-backup.properties}; a copy in progress is named
+ * files plus {@code worldrelay-backup.properties}; a copy in progress is named
  * {@code *.partial} and is never listed. {@code <root>/<worldId>/restore-pending}
  * names the backup to apply the next time this player hosts the world.
  *
@@ -45,16 +45,16 @@ import java.util.stream.Stream;
  * it. Anything on this machine that writes the working copy calls
  * {@link #awaitPendingBackup} first.
  */
-public final class BatonBackups {
-    private static final Logger LOGGER = LoggerFactory.getLogger("baton-backups");
-    public static final String METADATA_FILE = "baton-backup.properties";
+public final class WorldRelayBackups {
+    private static final Logger LOGGER = LoggerFactory.getLogger("worldrelay-backups");
+    public static final String METADATA_FILE = "worldrelay-backup.properties";
     static final String RESTORE_MARKER = "restore-pending";
     private static final String PARTIAL_SUFFIX = ".partial";
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
     private static final long AWAIT_TIMEOUT_MINUTES = 15;
     public static final int DEFAULT_KEEP = 3;
 
-    private static volatile BatonBackups instance;
+    private static volatile WorldRelayBackups instance;
 
     private final Path root;
     private final int keep;
@@ -64,43 +64,43 @@ public final class BatonBackups {
     public record Backup(String worldId, String name, Path directory, String worldName, String snapshotId, String createdAt) {
     }
 
-    public BatonBackups(Path root, int keep, ExecutorService executor) {
+    public WorldRelayBackups(Path root, int keep, ExecutorService executor) {
         this.root = root;
         this.keep = Math.max(1, keep);
         this.executor = executor;
     }
 
     /**
-     * Creates the game-wide instance ({@code <gameDir>/baton/backups}, rotation
-     * from {@code <configDir>/baton.properties}). Called once by the loader
+     * Creates the game-wide instance ({@code <gameDir>/worldrelay/backups}, rotation
+     * from {@code <configDir>/worldrelay.properties}). Called once by the loader
      * entrypoint; until then (and in unit tests) every hook is a no-op.
      */
     public static synchronized void init(Path gameDir, Path configDir) {
         if (instance != null) {
             return;
         }
-        int keep = readKeepSetting(configDir.resolve("baton.properties"));
-        instance = new BatonBackups(gameDir.resolve("baton").resolve("backups"), keep,
+        int keep = readKeepSetting(configDir.resolve("worldrelay.properties"));
+        instance = new WorldRelayBackups(gameDir.resolve("worldrelay").resolve("backups"), keep,
                 Executors.newSingleThreadExecutor(runnable -> {
-                    Thread thread = new Thread(runnable, "baton-backup");
+                    Thread thread = new Thread(runnable, "worldrelay-backup");
                     thread.setDaemon(true);
                     return thread;
                 }));
     }
 
     /** Test hook: swaps the game-wide instance (null to reset). */
-    public static synchronized void setInstanceForTests(BatonBackups replacement) {
+    public static synchronized void setInstanceForTests(WorldRelayBackups replacement) {
         instance = replacement;
     }
 
     /** The game-wide instance, or null before {@link #init}. */
-    public static BatonBackups instance() {
+    public static WorldRelayBackups instance() {
         return instance;
     }
 
     /** Hook for every writer of a working copy: waits for this machine's queued backup of the world. */
     public static void awaitPendingBackupIfAny(String worldId) {
-        BatonBackups current = instance;
+        WorldRelayBackups current = instance;
         if (current != null) {
             current.awaitPendingBackup(worldId);
         }
@@ -114,9 +114,9 @@ public final class BatonBackups {
         Future<?> future = this.executor.submit(() -> {
             try {
                 Backup backup = createBackup(worldId, worldName, snapshotId, worldDirectory, name);
-                LOGGER.info("Baton backed up world {} to {}", worldId, backup.directory());
+                LOGGER.info("WorldRelay backed up world {} to {}", worldId, backup.directory());
             } catch (IOException | RuntimeException exception) {
-                LOGGER.error("Baton could not back up world {}", worldId, exception);
+                LOGGER.error("WorldRelay could not back up world {}", worldId, exception);
             }
         });
         this.pending.put(worldId, future);
@@ -135,7 +135,7 @@ public final class BatonBackups {
         metadata.setProperty("snapshotId", snapshotId == null ? "" : snapshotId);
         metadata.setProperty("createdAt", java.time.Instant.now().toString());
         try (OutputStream out = Files.newOutputStream(partial.resolve(METADATA_FILE))) {
-            metadata.store(out, "Baton backup");
+            metadata.store(out, "WorldRelay backup");
         }
         deleteRecursively(target);
         Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE);
@@ -154,7 +154,7 @@ public final class BatonBackups {
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
         } catch (Exception exception) {
-            LOGGER.warn("Baton gave up waiting for the backup of {}", worldId, exception);
+            LOGGER.warn("WorldRelay gave up waiting for the backup of {}", worldId, exception);
         } finally {
             this.pending.remove(worldId, future);
         }
@@ -237,7 +237,7 @@ public final class BatonBackups {
         copyWorld(backup.get().directory(), workingCopy);
         Files.deleteIfExists(workingCopy.resolve(METADATA_FILE));
         cancelRestore(worldId);
-        LOGGER.info("Baton restored world {} from backup {}", worldId, backup.get().name());
+        LOGGER.info("WorldRelay restored world {} from backup {}", worldId, backup.get().name());
         return backup;
     }
 
@@ -336,7 +336,7 @@ public final class BatonBackups {
             if (!Files.exists(propertiesFile)) {
                 Files.createDirectories(propertiesFile.getParent());
                 Files.writeString(propertiesFile, """
-                        # Baton settings
+                        # WorldRelay settings
                         # Number of local world backups kept per world (taken at each host handoff).
                         backupsToKeep=%d
                         """.formatted(DEFAULT_KEEP), StandardCharsets.UTF_8);
@@ -346,7 +346,7 @@ public final class BatonBackups {
             }
             return Math.max(1, Integer.parseInt(properties.getProperty("backupsToKeep", String.valueOf(DEFAULT_KEEP)).trim()));
         } catch (IOException | NumberFormatException exception) {
-            LOGGER.warn("Baton could not read {}; keeping {} backups", propertiesFile, DEFAULT_KEEP, exception);
+            LOGGER.warn("WorldRelay could not read {}; keeping {} backups", propertiesFile, DEFAULT_KEEP, exception);
             return DEFAULT_KEEP;
         }
     }
