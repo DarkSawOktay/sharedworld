@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * (Minecraft.getInstance() is reliably usable there), and the game-bus
  * listeners register only after init so no tick can observe a half-built core.
  */
-@Mod(value = "sharedworld", dist = Dist.CLIENT)
+@Mod(value = "baton", dist = Dist.CLIENT)
 public final class SharedWorldNeoForgeClient {
     public SharedWorldNeoForgeClient(IEventBus modBus) {
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {

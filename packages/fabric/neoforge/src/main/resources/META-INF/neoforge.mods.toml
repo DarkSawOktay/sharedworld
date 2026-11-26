@@ -1,16 +1,16 @@
 modLoader = "javafml"
 loaderVersion = "*"
-license = "All Rights Reserved"
-issueTrackerURL = "https://sharedworld.net"
+license = "MIT"
+issueTrackerURL = "https://github.com/DarkSawOktay/sharedworld/issues"
 
 [[mods]]
-modId = "sharedworld"
+modId = "baton"
 version = "${version}"
-displayName = "SharedWorld"
+displayName = "Baton"
 logoFile = "share_world_pixel_art.png"
-authors = "Bolido"
+authors = "Bolido (SharedWorld), Oktay (Baton fork)"
 description = '''
-Cloud-backed friend-hosted Minecraft worlds.
+Pass the baton: a shared Minecraft world that changes hosts. Fork of SharedWorld (MIT).
 '''
 
 [[mixins]]
@@ -19,14 +19,14 @@ config = "sharedworld.mixins.json"
 [[mixins]]
 config = "sharedworld-versioned.mixins.json"
 
-[[dependencies.sharedworld]]
+[[dependencies.baton]]
 modId = "neoforge"
 type = "required"
 versionRange = "${neoforgeRange}"
 ordering = "NONE"
 side = "CLIENT"
 
-[[dependencies.sharedworld]]
+[[dependencies.baton]]
 modId = "minecraft"
 type = "required"
 versionRange = "${minecraftRange}"
@@ -35,7 +35,7 @@ side = "CLIENT"
 
 # e4mc is optional since 0.5.0: hosting can use a custom join address instead,
 # and joining never needs it (mirrors the Fabric depends -> recommends move).
-[[dependencies.sharedworld]]
+[[dependencies.baton]]
 modId = "e4mc"
 type = "optional"
 versionRange = "[6.0.6,7.0)"

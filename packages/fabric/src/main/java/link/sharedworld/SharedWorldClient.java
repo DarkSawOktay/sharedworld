@@ -30,7 +30,7 @@ import java.util.concurrent.ThreadFactory;
  * its loader's events to the on* callbacks here.
  */
 public final class SharedWorldClient {
-    public static final String MOD_ID = "sharedworld";
+    public static final String MOD_ID = "baton";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static final ExecutorService IO_EXECUTOR = Executors.newFixedThreadPool(4, new SharedWorldThreadFactory());
     private static final SharedWorldListState LIST_STATE = new SharedWorldListState();

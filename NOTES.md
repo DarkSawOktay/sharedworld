@@ -151,7 +151,9 @@ $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot"
 .\gradlew.bat --no-daemon "-PsharedworldMcBucket=1.21.1" test   # environ 1 min
 ```
 
-Jar produit : `packages/fabric/neoforge/build/libs/sharedworld-0.5.4+mc1.21.1-neoforge.jar`
+Jar produit : `packages/fabric/neoforge/build/libs/baton-0.5.4+baton.1+mc1.21.1-neoforge.jar`
+(mod id `baton`, nom affiché « Baton » ; la version garde la base 0.5.4 car le backend public
+active S3/R2 et l'envoi direct seulement pour un client >= 0.5.0 / 0.4.0)
 (dépendance requise en jeu : e4mc NeoForge, version testée `6.2.1-neoforge`
 d'après `buckets.json`).
 

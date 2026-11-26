@@ -46,7 +46,7 @@ public final class NeoForgePlatform implements SharedWorldPlatform {
             return List.of();
         }
         return ModList.get().getMods().stream()
-                .filter(info -> !IGNORED_MOD_IDS.contains(info.getModId()) && !info.getModId().startsWith("sharedworld"))
+                .filter(info -> !IGNORED_MOD_IDS.contains(info.getModId()) && !info.getModId().startsWith("sharedworld") && !info.getModId().equals(link.sharedworld.SharedWorldClient.MOD_ID))
                 .sorted(Comparator.comparing(IModInfo::getModId))
                 .map(info -> new HostModDto(info.getModId(), info.getDisplayName()))
                 .toList();
