@@ -163,3 +163,23 @@ Tests avant toute modification (2026-11-26, bucket 1.21.1) : 82 classes,
 qu'avec `-Dsharedworld.test.hugeDelta=true`). Les tests marqués
 `integration` sont exclus par le build. Les tests Rust du backend n'ont pas été
 lancés (on n'héberge pas le backend).
+
+## 6. Ajouts du fork Baton
+
+Code propre au fork : `packages/fabric/neoforge/src/main/java/link/sharedworld/baton/`
+(tests : `packages/fabric/neoforge/src/test/java/`). Le code partagé d'origine
+est touché le moins possible.
+
+### Vérification du modpack (`BatonModCheck`, `ModFingerprint`)
+- Tâche de configuration NeoForge sur le serveur intégré de l'hôte, seulement
+  pour un monde géré et pas pour la connexion de l'hôte lui-même.
+- L'hôte envoie sa liste `modid@version` (Minecraft et NeoForge inclus) et sa
+  liste d'exclusions (`config/baton-mod-ignores.txt`). **La comparaison se fait
+  chez l'invité** : il écrit le détail complet dans `baton/mod-differences.txt`
+  et renvoie seulement son empreinte SHA-256 et un résumé (10 lignes par
+  rubrique), car un paquet invité vers hôte est limité à 32 767 octets.
+- L'hôte compare les empreintes : égales, l'invité entre ; sinon il est
+  déconnecté avec le résumé (clé `baton.modcheck.mismatch`, traitée comme un
+  renvoi volontaire, donc pas de reconnexion automatique).
+- Canal optionnel : Baton ne bloque jamais la connexion à d'autres serveurs ;
+  un invité sans Baton est refusé par la tâche (`baton.modcheck.missing_baton`).

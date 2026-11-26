@@ -24,7 +24,9 @@ public final class SharedWorldDisconnectReasonPolicy {
             "multiplayer.disconnect.banned.expiration",
             "multiplayer.disconnect.duplicate_login",
             "multiplayer.disconnect.not_whitelisted",
-            "sharedworld.command.ban.disconnected"
+            "sharedworld.command.ban.disconnected",
+            "baton.modcheck.mismatch",
+            "baton.modcheck.missing_baton"
     );
 
     private SharedWorldDisconnectReasonPolicy() {

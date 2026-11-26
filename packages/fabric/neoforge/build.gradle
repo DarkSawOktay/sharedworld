@@ -84,7 +84,7 @@ sourceSets {
         resources.srcDirs = ["src/main/resources", "../src/versioned/${mcBucketName}/resources"]
     }
     test {
-        java.srcDirs = ["../src/test/java", "../src/versionedTest/${mcBucketName}/java"] \
+        java.srcDirs = ["../src/test/java", "../src/versionedTest/${mcBucketName}/java", "src/test/java"] \
                 + (mcBucket.sharedVersionedTestDirs ?: []).collect { "../src/versionedTest/common/${it}/java" }
         resources.srcDirs = ["../src/test/resources"]
     }

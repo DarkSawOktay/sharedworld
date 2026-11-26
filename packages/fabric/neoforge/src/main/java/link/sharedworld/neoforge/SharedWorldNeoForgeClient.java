@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 @Mod(value = "baton", dist = Dist.CLIENT)
 public final class SharedWorldNeoForgeClient {
     public SharedWorldNeoForgeClient(IEventBus modBus) {
+        link.sharedworld.baton.BatonModCheck.register(modBus);
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(() -> {
             SharedWorldClient.init();
             registerGameListeners();
