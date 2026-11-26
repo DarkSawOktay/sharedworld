@@ -18,7 +18,7 @@ public final class HandoffCountdown {
      * @param secondsLeft whole seconds still to wait (rounded up)
      * @param progress    bar fill from 1 (just started) to 0 (firing)
      * @param announce    true on the ticks where a chat reminder is due
-     * @param fire        true exactly once, on the last tick
+     * @param fire        true from the last tick on; the caller stops ticking after the first one
      */
     public record Step(int secondsLeft, float progress, boolean announce, boolean fire) {
     }

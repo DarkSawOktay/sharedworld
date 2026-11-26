@@ -88,6 +88,11 @@ public final class BatonBackups {
                 }));
     }
 
+    /** Test hook: swaps the game-wide instance (null to reset). */
+    public static synchronized void setInstanceForTests(BatonBackups replacement) {
+        instance = replacement;
+    }
+
     /** The game-wide instance, or null before {@link #init}. */
     public static BatonBackups instance() {
         return instance;

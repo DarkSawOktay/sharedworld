@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HandoffCountdownTest {
     @Test
-    void firesExactlyOnceAfterTheRequestedSeconds() {
+    void firesAfterTheRequestedSeconds() {
         HandoffCountdown countdown = new HandoffCountdown(10);
         int fires = 0;
         int firedAtTick = -1;

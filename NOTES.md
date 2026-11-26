@@ -260,7 +260,7 @@ signée par Mojang (`/auth/complete-cert`). Deux options :
 2. **Verrou dans R2, sans le backend** : le serveur et nos clients lisent et
    écrivent les snapshots directement dans notre bucket R2, avec un objet
    `lock` posé par écriture conditionnelle (If-None-Match / If-Match + bail
-   avec date d'expiration). Plus de dépendance au backend public, mais : il
+   avec date d'expiration ; support exact par R2 à vérifier). Plus de dépendance au backend public, mais : il
    faut notre propre stockage (les snapshots actuels sont dans le stockage du
    backend public, non accessible directement), réécrire la partie élection /
    bail côté client, et gérer nous-mêmes les clés R2 sur chaque machine (donc
